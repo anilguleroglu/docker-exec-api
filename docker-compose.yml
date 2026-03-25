@@ -1,0 +1,21 @@
+version: '3.9'
+
+services:
+  api:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - AZURE_STORAGE_CONNECTION_STRING=${AZURE_STORAGE_CONNECTION_STRING}
+      - AZURE_CONTAINER_NAME=${AZURE_CONTAINER_NAME:-docker-exec-sessions}
+      - DOCKER_IMAGE_JS=${DOCKER_IMAGE_JS:-node:20-alpine}
+      - DOCKER_IMAGE_PYTHON=${DOCKER_IMAGE_PYTHON:-python:3.11-alpine}
+      - DOCKER_IMAGE_TERMINAL=${DOCKER_IMAGE_TERMINAL:-alpine:latest}
+      - DOCKER_EXEC_TIMEOUT_MS=${DOCKER_EXEC_TIMEOUT_MS:-30000}
+      - DOCKER_MEMORY_LIMIT=${DOCKER_MEMORY_LIMIT:-256m}
+    volumes:
+      # Mount Docker socket so the API can manage sibling containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
